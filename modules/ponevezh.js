@@ -14,6 +14,7 @@ export function createPonevezh(THREE, scene) {
   const groups = {
     terrain: new THREE.Group(),
     mainMass: new THREE.Group(),
+    wings: new THREE.Group(),
     interior: new THREE.Group(),
     portico: new THREE.Group(),
     balcony: new THREE.Group(),
@@ -23,7 +24,8 @@ export function createPonevezh(THREE, scene) {
   const labels = {
     terrain: 'רחבת הכניסה והמדרגות',
     mainMass: 'האגף המרכזי ובית המדרש',
-    interior: 'חלל פנימי – המחשה רעיונית',
+    wings: 'שני אגפים צדדיים לחדרי לימוד ושירות',
+    interior: 'חללי פנים – המחשה רעיונית',
     portico: 'עמודי המבואה המקורה',
     balcony: 'המרפסת הקמורה והמעקה',
     facade: 'חלונות, פתחים ופרטי חזית',
@@ -83,7 +85,27 @@ export function createPonevezh(THREE, scene) {
   box(groups.mainMass, 0, 5.75, 0, 31.5, 0.42, 13.9, trim);
   box(groups.mainMass, 0, 12.65, 0, 31.7, 0.34, 14.0, trim);
 
-  // No lateral wings are modeled: the reference photos support a single central mass.
+  // Two side wings flare backwards from the central block, following the
+  // documented bird-with-spread-wings plan. Their exact dimensions remain inferred.
+  const wingTransforms = [];
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Group();
+    wing.position.set(side * 12.8, 0, -4.0);
+    wing.rotation.y = side * -0.43;
+    groups.wings.add(wing);
+    wingTransforms.push({ side, position: wing.position.clone(), rotation: wing.rotation.y });
+    box(wing, side * 3.2, 2.8, -3.2, 15.2, 5.6, 9.2, stone);
+    box(wing, side * 3.2, 8.1, -3.2, 15.2, 5.0, 9.2, lightStone);
+    box(wing, side * 3.2, 10.75, -3.2, 14.8, 0.35, 9.0, trim);
+    box(wing, side * 3.2, 13.1, -3.2, 14.2, 0.7, 8.5, stone);
+    const outerX = side * 10.7;
+    for (let i = 0; i < 5; i++) {
+      const z = -6.7 + i * 1.75;
+      box(wing, outerX, 7.8, z, 0.12, 2.7, 0.95, recess);
+      box(wing, outerX + side * 0.12, 7.8, z - 0.57, 0.18, 2.95, 0.12, lightStone);
+      box(wing, outerX + side * 0.12, 7.8, z + 0.57, 0.18, 2.95, 0.12, lightStone);
+    }
+  }
 
   // Tall entrance portico: columns follow the shallow curved front edge.
   const arcPoints = [];
@@ -154,6 +176,25 @@ export function createPonevezh(THREE, scene) {
   }
   beam(groups.roof, [-14.0, 14.2, 6.8], [14.0, 14.2, 6.8], 0.07, metal);
 
+  // Side-wing interior rooms: open corridors connect them to the central hall.
+  for (const wingData of wingTransforms) {
+    const wingInterior = new THREE.Group();
+    wingInterior.position.copy(wingData.position);
+    wingInterior.rotation.y = wingData.rotation;
+    groups.interior.add(wingInterior);
+    box(wingInterior, wingData.side * 3.2, 0.0, -3.2, 14.6, 0.25, 8.7, paving);
+    box(wingInterior, wingData.side * 10.45, 4.2, -3.2, 0.3, 8.4, 8.8, lightStone);
+    box(wingInterior, wingData.side * 3.2, 4.2, -7.45, 14.6, 8.4, 0.3, lightStone);
+    for (const z of [-5.0, -1.5]) {
+      box(wingInterior, wingData.side * 5.5, 3.9, z, 0.22, 7.8, 0.22, trim);
+      box(wingInterior, wingData.side * 8.2, 3.9, z, 0.22, 7.8, 0.22, trim);
+    }
+    for (let i = 0; i < 4; i++) {
+      const z = -6.0 + i * 1.8;
+      box(wingInterior, wingData.side * 9.9, 3.0, z, 0.16, 1.0, 0.9, trim);
+    }
+  }
+
   // Simplified interior mode: the opaque exterior shell is hidden while this
   // non-survey interior illustration is shown. The entry is intentionally open.
   const interiorFloor = new THREE.Mesh(new THREE.BoxGeometry(25.5, 0.35, 11.5), paving);
@@ -199,7 +240,7 @@ export function createPonevezh(THREE, scene) {
   }
 
   let interiorMode = false;
-  const exteriorGroups = ['mainMass', 'portico', 'balcony', 'facade', 'roof'];
+  const exteriorGroups = ['mainMass', 'wings', 'portico', 'balcony', 'facade', 'roof'];
   function setInterior(value) {
     interiorMode = Boolean(value);
     exteriorGroups.forEach(key => { groups[key].visible = !interiorMode; });
