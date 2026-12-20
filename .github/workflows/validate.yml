@@ -27,6 +27,23 @@ jobs:
           test -s vendor/three.module.js
           test -s vendor/OrbitControls.js
           test -s vendor/LICENSE
-          ! grep -E 'https?://' app.js index.html modules/eiffel.js vendor/OrbitControls.js
+          test -s modules/pisa.js
+          ! grep -E 'https?://' app.js index.html styles.css modules/eiffel.js modules/pisa.js vendor/OrbitControls.js
           grep -q 'id="moduleGrid"' index.html
           grep -q 'architectural-atlas-module' docs/MODULE_FORMAT.md
+
+  windows-launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the offline launcher with Windows PowerShell
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\start-local.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          if (-not (Test-Path .\start-local.bat)) { throw "Missing Windows launcher" }
