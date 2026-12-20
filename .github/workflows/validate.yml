@@ -27,8 +27,10 @@ jobs:
           test -s vendor/three.module.js
           test -s vendor/OrbitControls.js
           test -s vendor/LICENSE
-          test -s modules/pisa.js\n          test -s modules/ponevezh.js\n          test -s docs/PONEVEZH_REFERENCES.md
-          ! grep -E 'https?://' app.js index.html styles.css modules/eiffel.js modules/pisa.js vendor/OrbitControls.js
+          test -s modules/pisa.js
+          test -s modules/ponevezh.js
+          test -s docs/PONEVEZH_REFERENCES.md
+          ! grep -E 'https?://' app.js index.html styles.css modules/eiffel.js modules/pisa.js modules/ponevezh.js vendor/OrbitControls.js
           grep -q 'id="moduleGrid"' index.html
           grep -q 'architectural-atlas-module' docs/MODULE_FORMAT.md
 
