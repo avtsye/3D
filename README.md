@@ -27,7 +27,7 @@ The app is fully self-contained and offline-capable after the repository has bee
 |---|---|---|
 | 001 | מגדל אייפל, פריז | מודל תלת־ממדי פרוצדורלי מובנה |
 | 002 | המגדל הנטוי של פיזה | מודל תלת־ממדי פרוצדורלי מובנה |
-| 003 | המבנה המרכזי של ישיבת פוניבז׳, בני ברק | שחזור חזותי פרוצדורלי מובנה |
+| 003 | מבנה ישיבת פוניבז׳ – גוש מרכזי ושני אגפים | שחזור חזותי פרוצדורלי מובנה |
 
 ## ייבוא וייצוא
 קובץ מודול משתמש בפורמט JSON עם הסמן architectural-atlas-module וגרסת פורמט. אפשר לייבא קובץ מודול או גיבוי ספרייה, ולייצא מודול בודד או גיבוי מלא.
@@ -39,7 +39,7 @@ The app is fully self-contained and offline-capable after the repository has bee
 - index.html — מעטפת הממשק.
 - styles.css — עיצוב ורספונסיביות.
 - app.js — קטלוג, ניהול מודולים, ייבוא/ייצוא ומציג משותף.
-- modules/eiffel.js — גיאומטריית מודל מגדל אייפל.\n- modules/pisa.js — גיאומטריית מודל המגדל הנטוי של פיזה.\n- modules/ponevezh.js — שחזור חזותי של המבנה המרכזי של ישיבת פוניבז׳.\n- docs/PONEVEZH_REFERENCES.md — תיעוד מקורות חזותיים והנחות המודל.
+- modules/eiffel.js — גיאומטריית מודל מגדל אייפל.\n- modules/pisa.js — גיאומטריית מודל המגדל הנטוי של פיזה.\n- modules/ponevezh.js — שחזור חזותי של המבנה המרכזי ושני האגפים הצדדיים של ישיבת פוניבז׳.\n- docs/PONEVEZH_REFERENCES.md — תיעוד מקורות חזותיים והנחות המודל.
 - vendor/three.module.js ו־vendor/OrbitControls.js — ספריית התלת־ממד ובקרי התצוגה המקומיים.
 - vendor/LICENSE — רישיון Three.js.
 - docs/MODULE_FORMAT.md — מפרט פורמט המודולים.
