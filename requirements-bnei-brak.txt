@@ -1,1 +1,2 @@
+truststore>=0.10.1
 certifi>=2024.2.2
