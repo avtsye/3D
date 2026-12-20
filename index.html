@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111820">
+<title>מגדל אייפל — מודל תלת־ממדי</title>
+<style>
+:root{color-scheme:dark;--bg:#10171e;--panel:#18232d;--panel2:#202e39;--line:#344653;--text:#edf3f5;--muted:#a9bac4;--gold:#d7ad70;--accent:#78b6c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+header{height:72px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #293842;background:#131c24}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:34px;height:38px;display:grid;place-items:center;color:var(--gold);font-size:27px}.brand strong{display:block;font-size:16px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+header nav{display:flex;gap:8px;color:var(--muted);font-size:13px}header nav span{padding:8px 12px;border-radius:7px}header nav .active{background:#283945;color:#fff}
+main{max-width:1500px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.viewer{position:relative;min-height:680px;height:calc(100vh - 122px);max-height:900px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:radial-gradient(ellipse at 50% 43%,#31424d 0,#1c2b35 38%,#111a22 78%)}
+#scene{position:absolute;inset:0}#scene canvas{display:block;width:100%;height:100%}
+.view-top{position:absolute;top:18px;right:20px;left:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.eyebrow{font-size:11px;color:var(--gold);letter-spacing:1.2px}.view-title{font-size:19px;font-weight:700;margin-top:7px}.view-sub{font-size:12px;color:#b6c5cc;margin-top:5px}
+.view-actions{display:flex;gap:7px;pointer-events:auto}.iconbtn,button{font:inherit;color:var(--text);background:#263640;border:1px solid #455966;border-radius:7px;padding:9px 12px;cursor:pointer}.iconbtn:hover,button:hover{background:#344955}
+.hint{position:absolute;bottom:18px;right:20px;color:#b6c5cc;font-size:12px;background:#111b22b8;padding:9px 12px;border:1px solid #3b4e59;border-radius:7px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:17px}.card h2{font-size:14px;margin:0 0 14px}.intro{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#202e38;padding:11px;border-radius:8px}.stat b{font-size:19px;color:var(--gold);display:block}.stat span{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+.layers{display:flex;flex-direction:column;gap:11px}.layer{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#dce5e9}.layer input{accent-color:var(--gold);width:16px;height:16px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls button{font-size:12px}.controls .wide{grid-column:1/-1}
+.note{font-size:11px;color:var(--muted);line-height:1.65}.footer{max-width:1500px;margin:-8px auto 20px;padding:0 24px;color:#82949e;font-size:11px;display:flex;justify-content:space-between}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.viewer{height:65vh;min-height:470px}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}header{padding:0 15px}header nav{display:none}.footer{padding:0 12px}}
+@media(max-width:520px){.side{display:flex}.viewer{min-height:430px}.view-title{font-size:16px}.view-actions .label{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">△</div><div><strong>אטלס אדריכלי תלת־ממדי</strong><small>ספריית מבנים אינטראקטיבית</small></div></div><nav><span class="active">המודל הראשון</span><span>מבנים נוספים — בקרוב</span></nav></header>
+<main>
+<section class="viewer">
+<div id="scene" aria-label="מודל תלת ממדי אינטראקטיבי של מגדל אייפל"></div>
+<div class="view-top"><div><div class="eyebrow">MODEL 001 · PARIS, FRANCE</div><div class="view-title">מגדל אייפל</div><div class="view-sub">מודל אדריכלי תלת־ממדי אינטראקטיבי</div></div><div class="view-actions"><button class="iconbtn" id="reset" title="איפוס תצוגה">↺ <span class="label">איפוס</span></button><button class="iconbtn" id="spin" title="סיבוב אוטומטי">⟳ <span class="label">סיבוב</span></button></div></div>
+<div class="hint">גרירה לסיבוב · גלגלת להתקרבות ולהתרחקות</div>
+</section>
+<aside class="side">
+<section class="card"><h2>על המבנה</h2><p class="intro">מגדל אייפל הוא מגדל סריג מתכתי בפריז. המודל נבנה באופן פרוצדורלי מתומכות, קורות, קשתות ומפלסים, ומאפשר להתבונן במבנה מכל כיוון.</p></section>
+<section class="card"><h2>נתונים מרכזיים</h2><div class="stats"><div class="stat"><b>330 מ׳</b><span>גובה כולל בקירוב</span></div><div class="stat"><b>1889</b><span>שנת חנוכה</span></div><div class="stat"><b>3</b><span>מפלסי תצפית</span></div><div class="stat"><b>4</b><span>רגלי בסיס</span></div></div></section>
+<section class="card"><h2>שכבות המודל</h2><div class="layers">
+<label class="layer"><span>רגלי התמיכה הראשיות</span><input type="checkbox" data-layer="legs" checked></label>
+<label class="layer"><span>קורות וסריגי חיזוק</span><input type="checkbox" data-layer="lattice" checked></label>
+<label class="layer"><span>קשתות הבסיס</span><input type="checkbox" data-layer="arches" checked></label>
+<label class="layer"><span>מפלסי התצפית</span><input type="checkbox" data-layer="decks" checked></label>
+<label class="layer"><span>החלק העליון והאנטנה</span><input type="checkbox" data-layer="spire" checked></label>
+</div></section>
+<section class="card"><h2>כלי תצוגה</h2><div class="controls"><button id="front">מבט קדמי</button><button id="top">מבט על</button><button id="wire">קווי מבנה</button><button id="home">תצוגת פתיחה</button></div></section>
+<section class="card"><p class="note">הערה: זהו מודל המחשה תלת־ממדי בקנה מידה יחסי, ולא שרטוט הנדסי או מדידה מדויקת של כל רכיבי המגדל.</p></section>
+</aside>
+</main>
+<div class="footer"><span>אטלס אדריכלי · מודל תלת־ממדי מס׳ 001</span><span>הפרויקט מתוכנן להתרחב למודלים נוספים</span></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const host=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x172630,34,85);
+const camera=new THREE.PerspectiveCamera(42,1,.1,180);camera.position.set(25,22,31);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,12,0);controls.minDistance=8;controls.maxDistance=65;controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xc8e2ed,0x25313a,2.0));
+const key=new THREE.DirectionalLight(0xffe1b8,3.1);key.position.set(15,35,20);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0x82b6d0,1.2);fill.position.set(-20,18,-12);scene.add(fill);
+const bronze=new THREE.MeshStandardMaterial({color:0x98704c,metalness:.72,roughness:.34});
+const dark=new THREE.MeshStandardMaterial({color:0x5c5144,metalness:.65,roughness:.42});
+const deckMat=new THREE.MeshStandardMaterial({color:0x4a5960,metalness:.55,roughness:.48});
+const groups={legs:new THREE.Group(),lattice:new THREE.Group(),arches:new THREE.Group(),decks:new THREE.Group(),spire:new THREE.Group()};
+Object.values(groups).forEach(g=>scene.add(g));
+function beam(group,a,b,r=.095,mat=bronze){const p1=new THREE.Vector3(...a),p2=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(p2,p1);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),mat);mesh.position.copy(p1).add(p2).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;group.add(mesh);return mesh}
+function box(group,x,y,z,sx,sy,sz,mat=deckMat){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+function ring(group,y,w,d,t=.22,mat=deckMat){box(group,0,y,d/2,w,t,t,mat);box(group,0,y,-d/2,w,t,t,mat);box(group,w/2,y,0,t,t,d,mat);box(group,-w/2,y,0,t,t,d,mat)}
+const levels=[{y:0,w:15.5},{y:5.7,w:10.2},{y:18.5,w:5.4},{y:30.5,w:2.1},{y:38,w:.85}];
+const corners=[[-1,-1],[-1,1],[1,-1],[1,1]];
+function halfWidth(y){const pts=levels;for(let i=0;i<pts.length-1;i++){if(y>=pts[i].y&&y<=pts[i+1].y){const t=(y-pts[i].y)/(pts[i+1].y-pts[i].y);return pts[i].w+(pts[i+1].w-pts[i].w)*t}}return y<0?pts[0].w:pts.at(-1).w}
+function legPoint(sx,sz,y){const w=halfWidth(y)*.5;return [sx*w,y,sz*w]}
+for(const [sx,sz] of corners){
+ const path=[];for(let i=0;i<=24;i++){const y=i*1.58;path.push(legPoint(sx,sz,y))}
+ for(let i=0;i<path.length-1;i++)beam(groups.legs,path[i],path[i+1],.19,bronze);
+ for(const y of [5.7,18.5,30.5,38]){const p=legPoint(sx,sz,y);beam(groups.legs,[p[0]-.28,y,p[2]],[p[0]+.28,y,p[2]],.13,dark)}
+}
+// Horizontal square bracing and diagonal lattice panels on all four faces.
+for(let y=1.8;y<36;y+=2.2){const y2=Math.min(y+2.2,38),w1=halfWidth(y)/2,w2=halfWidth(y2)/2;
+ for(const side of [-1,1]){
+  beam(groups.lattice,[-w1,y,side*w1],[w1,y,side*w1],.075,dark);
+  beam(groups.lattice,[-w1,y,side*w1],[w2,y2,side*w2],.062,bronze);
+  beam(groups.lattice,[w1,y,side*w1],[-w2,y2,side*w2],.062,bronze);
+  beam(groups.lattice,[side*w1,y,-w1],[side*w1,y,w1],.075,dark);
+  beam(groups.lattice,[side*w1,y,-w1],[side*w2,y2,-w2],.062,bronze);
+  beam(groups.lattice,[side*w1,y,w1],[side*w2,y2,w2],.062,bronze);
+ }
+}
+for(const y of [5.7,18.5,30.5]){const w=halfWidth(y)/2;ring(groups.decks,y,w*2,w*2,.34);const slab=box(groups.decks,0,y-.22,0,w*1.85,.24,w*1.85);slab.material=deckMat}
+ring(groups.decks,38,1.1,1.1,.22);
+for(const sx of [-1,1])for(const sz of [-1,1])beam(groups.decks,[sx*.35,5.7,sz*.35],[sx*1.05,5.7,sz*1.05],.07,dark);
+// Four sweeping arches around the base, approximated with segmented curved ribs.
+for(let face=0;face<4;face++){
+ const angle=face*Math.PI/2;const pts=[];
+ for(let i=0;i<=32;i++){const t=i/32;const x=-7.2+14.4*t;const y=1.1+5.6*Math.sin(Math.PI*t);const z=0;const v=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),angle);pts.push(v)}
+ for(let i=0;i<pts.length-1;i++)beam(groups.arches,pts[i].toArray(),pts[i+1].toArray(),.22,bronze);
+}
+// Top transition, narrowing mast and antenna.
+for(const sx of [-1,1])for(const sz of [-1,1]){beam(groups.spire,[sx*.48,38,sz*.48],[sx*.22,41,sz*.22],.11,bronze)}
+beam(groups.spire,[0,38,0],[0,47,0],.105,bronze);
+beam(groups.spire,[0,47,0],[0,52,0],.055,dark);
+for(const y of [41,43,45,47]){const w=(48-y)*.035+.08;ring(groups.spire,y,w*2,w*2,.09,dark)}
+// Ground disc and understated base grid.
+const ground=new THREE.Mesh(new THREE.CircleGeometry(15,80),new THREE.MeshStandardMaterial({color:0x263640,roughness:.9,metalness:.1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(34,34,0x53636b,0x344650);grid.position.y=-.4;scene.add(grid);
+const axes=new THREE.AxesHelper(2);axes.position.set(-9,0,-9);axes.visible=false;scene.add(axes);
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+let spinning=false,wire=false;document.querySelector('#spin').onclick=()=>{spinning=!spinning;controls.autoRotate=spinning;controls.autoRotateSpeed=1.15;document.querySelector('#spin').classList.toggle('active',spinning)};
+function reset(){camera.position.set(25,22,31);controls.target.set(0,12,0);controls.update()}document.querySelector('#reset').onclick=reset;document.querySelector('#home').onclick=reset;
+document.querySelector('#front').onclick=()=>{camera.position.set(0,20,48);controls.target.set(0,18,0);controls.update()};
+document.querySelector('#top').onclick=()=>{camera.position.set(0,58,.01);controls.target.set(0,15,0);controls.update()};
+document.querySelector('#wire').onclick=()=>{wire=!wire;Object.values(groups).forEach(g=>g.traverse(o=>{if(o.isMesh)o.material.wireframe=wire}));document.querySelector('#wire').textContent=wire?'מראה רגיל':'קווי מבנה'};
+document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>groups[input.dataset.layer].visible=input.checked));
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
