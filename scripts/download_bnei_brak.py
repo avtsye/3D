@@ -29,16 +29,19 @@ UA = "ArchitecturalAtlas-BneiBrak-Offline/1.0"
 
 
 def tls_context() -> ssl.SSLContext:
-    """Use certifi's maintained CA bundle when installed; never disable TLS checks."""
+    """Use the operating system trust store with normal certificate verification."""
     try:
-        import certifi  # type: ignore[import-not-found]
+        import truststore  # type: ignore[import-not-found]
     except ImportError:
-        return ssl.create_default_context()
-    # Keep Windows/system trust roots (including locally installed proxy CAs),
-    # then add certifi roots instead of replacing the system trust store.
-    context = ssl.create_default_context()
-    context.load_verify_locations(cafile=certifi.where())
-    return context
+        # Fallback for environments where dependencies were not installed yet.
+        try:
+            import certifi  # type: ignore[import-not-found]
+            context = ssl.create_default_context()
+            context.load_verify_locations(cafile=certifi.where())
+            return context
+        except ImportError:
+            return ssl.create_default_context()
+    return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
 
 TLS_CONTEXT = tls_context()
