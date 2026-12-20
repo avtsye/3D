@@ -17,6 +17,12 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Check Python downloader syntax
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile offline data downloader
+        run: python -m py_compile scripts/download_bnei_brak.py scripts/fetch_ponevezh_footprint.py
       - name: Check required project files
         run: |
           test -s index.html
@@ -24,6 +30,8 @@ jobs:
           test -s app.js
           test -s modules/eiffel.js
           test -s docs/MODULE_FORMAT.md
+          test -s scripts/download_bnei_brak.py
+          test -s docs/BNEI_BRAK_OFFLINE_DATA.md
           test -s vendor/three.module.js
           test -s vendor/OrbitControls.js
           test -s vendor/LICENSE
