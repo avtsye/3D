@@ -103,15 +103,17 @@ def bounds(collection: dict[str, Any]) -> list[float]:
     if not xs: raise RuntimeError("No parcel geometries found; cannot determine city extent.")
     return [min(xs),min(ys),max(xs),max(ys)]
 
-def export_tiles(name: str, cfg: tuple[str,str,str], bbox: list[float], out: Path) -> dict[str, Any]:
+def export_tiles(name: str, cfg: tuple[str,str,str], bbox_3857: list[float], out: Path) -> dict[str, Any]:
     url, filename, kind = cfg
     meta = api(url)
     lods = (meta.get("tileInfo") or {}).get("lods") or []
     levels = sorted({int(x["level"]) for x in lods if "level" in x})
     if not levels: raise RuntimeError("Service has no advertised tile levels.")
-    extent = json.dumps({"xmin":bbox[0],"ymin":bbox[1],"xmax":bbox[2],"ymax":bbox[3],"spatialReference":{"wkid":WKID}},separators=(",",":"))
-    params = {"tilePackage":"true","exportExtent":extent,"exportBy":"LevelID","levels":f"{levels[0]}-{levels[-1]}","f":"json"}
-    if kind == "map": params["storageFormatType"] = "esriMapCacheStorageModeCompactV2"
+    extent = json.dumps({"xmin":bbox_3857[0],"ymin":bbox_3857[1],"xmax":bbox_3857[2],"ymax":bbox_3857[3],"spatialReference":{"wkid":3857}},separators=(",",":"))
+    if kind == "vector":
+        params = {"exportExtent":extent,"levels":f"{levels[0]}-{levels[-1]}","f":"json"}
+    else:
+        params = {"tilePackage":"true","exportExtent":extent,"exportBy":"LevelID","levels":f"{levels[0]}-{levels[-1]}","f":"json","storageFormatType":"esriMapCacheStorageModeCompactV2"}
     job = api(url.rstrip("/") + "/exportTiles", params, timeout=120)
     job_id = job.get("jobId")
     if not job_id: raise RuntimeError(f"exportTiles did not return a job ID: {job}")
@@ -161,6 +163,16 @@ def main() -> int:
     manifest["cityBounds2039"]=bbox
     manifest["sources"]["parcels"]={"status":"downloaded","file":str(ppath.relative_to(ROOT)),"featureCount":len(parcels["features"]),"service":SOURCES["parcels"][0]}
     print("    EPSG:2039 bounds:",bbox)
+    # Tile caches normally use Web Mercator. Ask the same parcel service to
+    # project its selected extent rather than assuming EPSG:2039 is accepted.
+    projected = api(SOURCES["parcels"][0].rstrip("/") + "/query", {
+        "where":SOURCES["parcels"][1],"returnExtentOnly":"true","returnGeometry":"false","outSR":3857
+    }).get("extent")
+    if not projected:
+        raise RuntimeError("Parcel service did not return a Web Mercator extent for tile export.")
+    bbox_3857=[projected["xmin"],projected["ymin"],projected["xmax"],projected["ymax"]]
+    manifest["cityBounds3857"]=bbox_3857
+    print("    Web Mercator tile bounds:",bbox_3857)
     print("2/4 Neighborhoods and house numbers")
     for name in ("neighborhoods","house_numbers"):
         url,where=SOURCES[name]
@@ -180,7 +192,7 @@ def main() -> int:
     print("4/4 Tile packages")
     if not args.skip_tiles:
         for name,cfg in TILES.items():
-            try: manifest["sources"][name]=export_tiles(name,cfg,bbox,out)
+            try: manifest["sources"][name]=export_tiles(name,cfg,bbox_3857,out)
             except Exception as e:
                 manifest["sources"][name]={"status":"not_exportable_or_failed","reason":str(e)}; print("    WARNING:",name,e)
         try:
