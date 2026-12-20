@@ -34,7 +34,11 @@ def tls_context() -> ssl.SSLContext:
         import certifi  # type: ignore[import-not-found]
     except ImportError:
         return ssl.create_default_context()
-    return ssl.create_default_context(cafile=certifi.where())
+    # Keep Windows/system trust roots (including locally installed proxy CAs),
+    # then add certifi roots instead of replacing the system trust store.
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
 
 
 TLS_CONTEXT = tls_context()
