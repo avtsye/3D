@@ -5,7 +5,7 @@ Uses documented ArcGIS REST query and exportTiles operations only. It does not
 crawl tile URLs directly. Run online once; the output is intended for offline use.
 """
 from __future__ import annotations
-import argparse, json, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, json, ssl, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,34 @@ STYLE_URL = "https://tiles.arcgis.com/tiles/b6zSqPB0TQc3mBgU/arcgis/rest/service
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 UA = "ArchitecturalAtlas-BneiBrak-Offline/1.0"
 
+
+def tls_context() -> ssl.SSLContext:
+    """Use certifi's maintained CA bundle when installed; never disable TLS checks."""
+    try:
+        import certifi  # type: ignore[import-not-found]
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
+TLS_CONTEXT = tls_context()
+
+
+def open_url(request: urllib.request.Request, timeout: int):
+    """Open HTTPS with certificate verification and a shared trusted CA bundle."""
+    try:
+        return urllib.request.urlopen(request, timeout=timeout, context=TLS_CONTEXT)
+    except urllib.error.URLError as exc:
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            raise RuntimeError(
+                "HTTPS certificate verification failed. Install/update the downloader "
+                "requirements with: py -m pip install -r requirements-bnei-brak.txt. "
+                "If you are behind a managed proxy, ask the administrator for its trusted "
+                "CA certificate; do not disable certificate verification."
+            ) from exc
+        raise
+
 def normalize_url(url: str) -> str:
     parts = urllib.parse.urlsplit(url)
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, urllib.parse.quote(parts.path, safe="/:@"), parts.query, parts.fragment))
@@ -37,7 +65,7 @@ def api(url: str, params: dict[str, Any] | None = None, timeout: int = 90) -> di
     body = urllib.parse.urlencode(values).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"User-Agent": UA}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with open_url(req, timeout) as r:
             result = json.loads(r.read().decode("utf-8-sig"))
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"HTTP {e.code}: {e.read().decode('utf-8','replace')[:500]}") from e
@@ -57,7 +85,7 @@ def download(url: str, path: Path) -> None:
     temp = path.with_suffix(path.suffix + ".part")
     req = urllib.request.Request(normalize_url(url), headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=240) as r, temp.open("wb") as f:
+        with open_url(req, 240) as r, temp.open("wb") as f:
             while True:
                 chunk = r.read(1024 * 1024)
                 if not chunk: break
@@ -164,7 +192,7 @@ def download_osm_buildings(bbox_wgs84: list[float], out: Path) -> dict[str, Any]
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=240) as response:
+        with open_url(req, 240) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
         raise RuntimeError(f"OSM Overpass building download failed: {exc}") from exc
