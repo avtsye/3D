@@ -48,6 +48,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install and smoke-test downloader TLS dependencies
+        shell: powershell
+        run: |
+          py -m pip install -r requirements-bnei-brak.txt
+          py -c "import ssl, truststore; truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT); print('Windows truststore initialization passed')"
       - name: Parse the offline launcher with Windows PowerShell
         shell: powershell
         run: |
