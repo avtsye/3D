@@ -72,3 +72,6 @@ py scripts\download_bnei_brak.py
 ```
 
 היישום התלת־ממדי עצמו נשאר מקומי ואינו דורש Python או חיבור אינטרנט. שים לב: קובצי TPKX/VTPK הם חבילות אריחים ולא מודלים תלת־ממדיים מוכנים; המרתם לגאומטריית Three.js ושילובם במציג הם שלב המשך. גם נתוני גובה אינם כלולים במפת המקור.
+
+
+להורדת נתוני GIS של בני ברק ב־Windows: `py -m pip install -r requirements-bnei-brak.txt` ולאחר מכן `py scripts\\download_bnei_brak.py`. החיבור משתמש באימות תעודות האבטחה של Windows באמצעות truststore.
