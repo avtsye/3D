@@ -185,9 +185,10 @@ export function createPonevezh(THREE, scene) {
     box(wingInterior, wingData.side * 3.2, 0.0, -3.2, 14.6, 0.25, 8.7, paving);
     box(wingInterior, wingData.side * 10.45, 4.2, -3.2, 0.3, 8.4, 8.8, lightStone);
     box(wingInterior, wingData.side * 3.2, 4.2, -7.45, 14.6, 8.4, 0.3, lightStone);
-    for (const z of [-5.0, -1.5]) {
-      box(wingInterior, wingData.side * 5.5, 3.9, z, 0.22, 7.8, 0.22, trim);
-      box(wingInterior, wingData.side * 8.2, 3.9, z, 0.22, 7.8, 0.22, trim);
+    for (const x of [wingData.side * 0.2, wingData.side * 6.2]) {
+      // Partition walls are split into two segments, leaving a door opening.
+      box(wingInterior, x, 3.9, -6.15, 0.22, 7.8, 2.5, lightStone);
+      box(wingInterior, x, 3.9, -0.25, 0.22, 7.8, 2.0, lightStone);
     }
     for (let i = 0; i < 4; i++) {
       const z = -6.0 + i * 1.8;
@@ -246,6 +247,7 @@ export function createPonevezh(THREE, scene) {
     exteriorGroups.forEach(key => { groups[key].visible = !interiorMode; });
     groups.interior.visible = interiorMode;
   }
+  setInterior(false);
 
   return {
     canEnter: true,
