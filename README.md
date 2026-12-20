@@ -26,7 +26,7 @@ The app is fully self-contained and offline-capable after the repository has bee
 | מזהה | מבנה | מצב |
 |---|---|---|
 | 001 | מגדל אייפל, פריז | מודל תלת־ממדי פרוצדורלי מובנה |
-| 002 | המגדל הנטוי של פיזה | מתוכנן |
+| 002 | המגדל הנטוי של פיזה | מודל תלת־ממדי פרוצדורלי מובנה |
 | 003 | המבנה המרכזי של ישיבת פוניבז׳, בני ברק | מתוכנן |
 
 ## ייבוא וייצוא
@@ -56,4 +56,4 @@ The app is fully self-contained and offline-capable after the repository has bee
 6. בדיקת פתיחה כשהמחשב מנותק מהרשת, כולל ייבוא/ייצוא ושמירת נתונים.
 
 ## English
-The project is a static Hebrew RTL architectural atlas. It currently includes one built-in procedural Eiffel Tower model. Imported JSON modules are stored as data and are not allowed to execute scripts. Imported metadata is catalogued, but imported geometry rendering is not yet implemented. The current 3D dependency is loaded from a CDN, so full offline operation is not yet available.
+The project is a static Hebrew RTL architectural atlas. It currently includes one built-in procedural Eiffel Tower model. Imported JSON modules are stored as data and are not allowed to execute scripts. Imported metadata is catalogued, but imported geometry rendering is not yet implemented. Three.js r160 and OrbitControls are bundled locally under vendor/ and loaded without a CDN. After downloading the repository, the Windows launcher serves the app from 127.0.0.1, so normal use does not require an internet connection.
