@@ -281,7 +281,7 @@ def main() -> int:
     save_json(out/"manifest.json",manifest)
     (out/"ATTRIBUTION.txt").write_text(
         "ArcGIS services: source service owners retain their respective rights and terms.\\n"
-        "OpenStreetMap: if added, attribute © OpenStreetMap contributors and follow ODbL.\\n"
+        "OpenStreetMap building footprints: © OpenStreetMap contributors; data available under the Open Database License (ODbL).\\n"
         "Keep source terms with the data. Do not redistribute unless permitted.\\n",encoding="utf-8")
     print("Done. Check manifest.json for skipped or failed layers:",out)
     return 0
