@@ -1,0 +1,38 @@
+name: Update Ponevezh OSM footprint
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_ponevezh_footprint.py"
+      - ".github/workflows/update-ponevezh-footprint.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-footprint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Fetch OSM polygon and generate offline geometry
+        run: python scripts/fetch_ponevezh_footprint.py
+      - name: Commit generated footprint
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/ponevezh-footprint.js
+          if git diff --cached --quiet; then
+            echo "OSM footprint is already up to date."
+          else
+            git commit -m "Add exact OSM footprint for Ponevezh building"
+            git push
+          fi
