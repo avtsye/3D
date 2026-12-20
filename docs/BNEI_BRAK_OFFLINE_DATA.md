@@ -4,7 +4,7 @@
 Prepare a local source-data package for the Bnei Brak Three.js module in avtsye/3D. The acquisition step runs online once; the viewer must use local files only afterward.
 
 ## Windows setup
-Python 3.10+ is required for the one-time downloader only. The script uses the Python standard library and needs no pip packages.
+Python 3.10+ is required for the one-time downloader only. Install its small set of TLS support packages first. On Windows, `truststore` uses the native Windows certificate store while preserving normal certificate verification.
 
 From the repository root, while online:
 
@@ -70,3 +70,7 @@ The downloader also queries OpenStreetMap building ways inside the parcel-derive
 The OSM query currently retains closed building ways. Multipolygon building relations are counted in the manifest as omitted and are not yet reconstructed. The bounding rectangle is not a legal municipal boundary and may include nearby buildings outside the city; a later clipping step against an authoritative municipal boundary is needed for exact city coverage. Building height fallbacks are illustrative, not survey data.
 
 The module is registered as built-in module 004 in the atlas. It reads only `./data/bnei-brak/vectors/buildings-osm.geojson` at runtime. No map API or CDN is called by the viewer. After the download, place the generated `data/bnei-brak` folder at the repository's `data/bnei-brak` path and launch with `start-local.bat`.
+
+
+## TLS certificate validation on Windows
+The downloader prefers Python's `truststore` package, which uses the Windows native certificate store. This supports trusted root certificates installed by Windows or an organization-managed HTTPS proxy. If a certificate error remains, verify that Windows itself trusts the network's certificate chain; do not disable certificate verification or install an untrusted certificate.
