@@ -208,8 +208,8 @@ export function createPonevezh(THREE, scene) {
 
   return {
     canEnter: true,
-    enterPosition: new THREE.Vector3(0, 7, 4.8),
-    enterTarget: new THREE.Vector3(0, 6.5, -4.5),
+    enterPosition: new THREE.Vector3(0, 1.7, 4.7),
+    enterTarget: new THREE.Vector3(0, 1.7, -4.5),
     layers: Object.fromEntries(Object.entries(groups).map(([key, object]) => [key, { label: labels[key], object }])),
     setInterior,
     setWireframe(value) {
