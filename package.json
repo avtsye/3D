@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check modules/eiffel.js && node --check modules/pisa.js && node --check modules/ponevezh.js"
+    "check": "node --check app.js && node --check modules/eiffel.js && node --check modules/pisa.js && node --check modules/ponevezh.js && node --check modules/bnei-brak.js"
   }
 }
