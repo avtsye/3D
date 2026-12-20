@@ -106,7 +106,7 @@ export function createBneiBrak(THREE, scene) {
     ownsGround:true,
     cameraPosition:new THREE.Vector3(0,2600,3100),
     cameraTarget:new THREE.Vector3(0,0,0),
-    minDistance:80,maxDistance:10000,canEnter:false,
+    minDistance:80,maxDistance:10000,cameraFar:30000,cameraSpan:3000,fogNear:5000,fogFar:18000,canEnter:false,
     layers:{
       buildings:{label:labels.buildings,object:buildings},
       ground:{label:labels.ground,object:ground}
