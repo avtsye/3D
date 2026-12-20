@@ -24,6 +24,7 @@ TILES = {
     "buildings_vector_tiles": ("https://tiles.arcgis.com/tiles/b6zSqPB0TQc3mBgU/arcgis/rest/services/Buildings/VectorTileServer", "buildings.vtpk", "vector"),
 }
 STYLE_URL = "https://tiles.arcgis.com/tiles/b6zSqPB0TQc3mBgU/arcgis/rest/services/Buildings/VectorTileServer/resources/styles/root.json"
+OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 UA = "ArchitecturalAtlas-BneiBrak-Offline/1.0"
 
 def normalize_url(url: str) -> str:
@@ -142,6 +143,68 @@ def export_tiles(name: str, cfg: tuple[str,str,str], bbox_3857: list[float], out
             return {"status":"downloaded","file":str(target.relative_to(ROOT)),"levels":params["levels"],"service":url,"bytes":target.stat().st_size}
         time.sleep(8)
     raise TimeoutError(f"Tile export job timed out: {job_id}")
+
+
+def download_osm_buildings(bbox_wgs84: list[float], out: Path) -> dict[str, Any]:
+    """Download OSM building footprints as GeoJSON for offline extrusion.
+
+    Heights are retained as source tags; the Three.js viewer may use levels or
+    an explicitly documented fallback where height tags are absent.
+    """
+    south, west, north, east = bbox_wgs84[1], bbox_wgs84[0], bbox_wgs84[3], bbox_wgs84[2]
+    query = (
+        '[out:json][timeout:180];('
+        f'way["building"]({south},{west},{north},{east});'
+        f'relation["building"]({south},{west},{north},{east});'
+        ');out body geom;'
+    )
+    req = urllib.request.Request(
+        OVERPASS_URL, data=urllib.parse.urlencode({"data": query}).encode("utf-8"),
+        headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=240) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise RuntimeError(f"OSM Overpass building download failed: {exc}") from exc
+
+    features = []
+    for element in payload.get("elements", []):
+        tags = element.get("tags") or {}
+        geometry = element.get("geometry") or []
+        if element.get("type") != "way" or len(geometry) < 4:
+            # Multipolygon relations need ring assembly; leave them out rather
+            # than creating malformed or misleading geometry.
+            continue
+        coords = [[p["lon"], p["lat"]] for p in geometry if "lon" in p and "lat" in p]
+        if len(coords) < 4:
+            continue
+        if coords[0] != coords[-1]:
+            coords.append(coords[0])
+        features.append({
+            "type": "Feature",
+            "id": f"osm-way-{element['id']}",
+            "properties": {"osm_id": element["id"], **tags},
+            "geometry": {"type": "Polygon", "coordinates": [coords]},
+        })
+    collection = {
+        "type": "FeatureCollection",
+        "name": "osm_building_footprints",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
+        "features": features,
+        "source": "© OpenStreetMap contributors",
+    }
+    path = out / "vectors" / "buildings-osm.geojson"
+    save_json(path, collection)
+    return {
+        "status": "downloaded",
+        "file": str(path.relative_to(ROOT)),
+        "featureCount": len(features),
+        "service": OVERPASS_URL,
+        "attribution": "© OpenStreetMap contributors",
+        "omittedRelationFeatures": sum(1 for e in payload.get("elements", []) if e.get("type") == "relation"),
+    }
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download Bnei Brak ArcGIS data for offline 3D.")
