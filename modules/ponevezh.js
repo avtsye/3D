@@ -14,7 +14,7 @@ export function createPonevezh(THREE, scene) {
   const groups = {
     terrain: new THREE.Group(),
     mainMass: new THREE.Group(),
-    wings: new THREE.Group(),
+    interior: new THREE.Group(),
     portico: new THREE.Group(),
     balcony: new THREE.Group(),
     facade: new THREE.Group(),
@@ -23,7 +23,7 @@ export function createPonevezh(THREE, scene) {
   const labels = {
     terrain: 'רחבת הכניסה והמדרגות',
     mainMass: 'האגף המרכזי ובית המדרש',
-    wings: 'אגפי הצד הפרושים ככנפיים',
+    interior: 'חלל פנימי – המחשה רעיונית',
     portico: 'עמודי המבואה המקורה',
     balcony: 'המרפסת הקמורה והמעקה',
     facade: 'חלונות, פתחים ופרטי חזית',
@@ -83,25 +83,7 @@ export function createPonevezh(THREE, scene) {
   box(groups.mainMass, 0, 5.75, 0, 31.5, 0.42, 13.9, trim);
   box(groups.mainMass, 0, 12.65, 0, 31.7, 0.34, 14.0, trim);
 
-  // Side wings flare back from the central auditorium, giving the plan its bird-wing reading.
-  for (const side of [-1, 1]) {
-    const wing = new THREE.Group();
-    wing.position.set(side * 17.0, 0, -5.0);
-    wing.rotation.y = side * -0.48;
-    groups.wings.add(wing);
-    const wbox = (x, y, z, sx, sy, sz, mat = stone) => box(wing, x, y, z, sx, sy, sz, mat);
-    wbox(side * 1.6, 2.5, -1.0, 13.0, 5.0, 10.5);
-    wbox(side * 1.6, 7.5, -1.0, 13.0, 5.0, 10.5, lightStone);
-    wbox(side * 1.6, 10.2, -1.0, 12.2, 0.5, 10.0, trim);
-    wbox(side * 1.6, 12.9, -1.0, 11.8, 0.8, 9.7, stone);
-    for (let i = 0; i < 5; i++) {
-      const x = side * (1.6 + (i - 2) * 2.15);
-      const z = 4.32;
-      wbox(x, 7.9, z, 0.95, 2.8, 0.1, recess);
-      wbox(x - 0.55, 7.9, z + 0.1, 0.12, 3.05, 0.16, lightStone);
-      wbox(x + 0.55, 7.9, z + 0.1, 0.12, 3.05, 0.16, lightStone);
-    }
-  }
+  // No lateral wings are modeled: the reference photos support a single central mass.
 
   // Tall entrance portico: columns follow the shallow curved front edge.
   const arcPoints = [];
@@ -172,6 +154,32 @@ export function createPonevezh(THREE, scene) {
   }
   beam(groups.roof, [-14.0, 14.2, 6.8], [14.0, 14.2, 6.8], 0.07, metal);
 
+  // Simplified interior mode: the opaque exterior shell is hidden while this
+  // non-survey interior illustration is shown. The entry is intentionally open.
+  const interiorFloor = new THREE.Mesh(new THREE.BoxGeometry(25.5, 0.35, 11.5), paving);
+  interiorFloor.position.set(0, 0.15, -0.1);
+  interiorFloor.receiveShadow = true;
+  groups.interior.add(interiorFloor);
+  box(groups.interior, -12.55, 7.4, -0.1, 0.35, 14.5, 11.2, lightStone);
+  box(groups.interior, 12.55, 7.4, -0.1, 0.35, 14.5, 11.2, lightStone);
+  box(groups.interior, 0, 7.4, -5.55, 25.2, 14.5, 0.35, lightStone);
+  box(groups.interior, 0, 14.45, -0.1, 25.2, 0.3, 11.2, trim);
+  // Interior piers and repeated study benches provide scale and depth cues.
+  for (const x of [-9, -4.5, 0, 4.5, 9]) {
+    box(groups.interior, x, 6.9, -0.1, 0.42, 13.5, 0.42, trim);
+  }
+  for (let row = 0; row < 5; row++) {
+    const z = 3.7 - row * 1.85;
+    for (const x of [-7.5, -3.8, 0, 3.8, 7.5]) {
+      box(groups.interior, x, 1.15, z, 2.65, 0.18, 0.72, stone);
+      box(groups.interior, x, 0.62, z + 0.38, 2.45, 0.16, 0.18, trim);
+      box(groups.interior, x - 1.05, 0.62, z, 0.16, 0.9, 0.16, trim);
+      box(groups.interior, x + 1.05, 0.62, z, 0.16, 0.9, 0.16, trim);
+    }
+  }
+  box(groups.interior, 0, 2.2, -4.7, 5.2, 3.8, 0.45, stone);
+  box(groups.interior, 0, 4.25, -4.42, 4.4, 0.18, 0.18, trim);
+
   // Long approach stairs, raised forecourt and restrained planting.
   box(groups.terrain, 0, -0.42, 12.0, 37, 0.55, 25, paving);
   for (let i = 0; i < 9; i++) {
@@ -190,8 +198,20 @@ export function createPonevezh(THREE, scene) {
     }
   }
 
+  let interiorMode = false;
+  const exteriorGroups = ['mainMass', 'portico', 'balcony', 'facade', 'roof'];
+  function setInterior(value) {
+    interiorMode = Boolean(value);
+    exteriorGroups.forEach(key => { groups[key].visible = !interiorMode; });
+    groups.interior.visible = interiorMode;
+  }
+
   return {
+    canEnter: true,
+    enterPosition: new THREE.Vector3(0, 7, 4.8),
+    enterTarget: new THREE.Vector3(0, 6.5, -4.5),
     layers: Object.fromEntries(Object.entries(groups).map(([key, object]) => [key, { label: labels[key], object }])),
+    setInterior,
     setWireframe(value) {
       Object.values(groups).forEach(group => group.traverse(object => {
         if (object.isMesh && object.material) {
