@@ -24,5 +24,9 @@ jobs:
           test -s app.js
           test -s modules/eiffel.js
           test -s docs/MODULE_FORMAT.md
+          test -s vendor/three.module.js
+          test -s vendor/OrbitControls.js
+          test -s vendor/LICENSE
+          ! grep -E 'https?://' app.js index.html modules/eiffel.js vendor/OrbitControls.js
           grep -q 'id="moduleGrid"' index.html
           grep -q 'architectural-atlas-module' docs/MODULE_FORMAT.md
