@@ -61,3 +61,12 @@ Files for failed layers are omitted; status and reason are recorded in the manif
 4. The script requests all advertised tile levels. A service's maximum export tile count can still prevent a city-wide highest-detail package; the failure is recorded instead of silently lowering resolution.
 5. Keep source attribution and terms. Redistribution is subject to each service owner's terms.
 6. The final viewer must load only files under the local data package and must pass a disconnected-network test.
+
+
+## Building footprints and the Three.js module
+
+The downloader also queries OpenStreetMap building ways inside the parcel-derived city bounding rectangle and writes `vectors/buildings-osm.geojson`. The module `modules/bnei-brak.js` reads that local file and extrudes building footprints into a combined Three.js mesh. It reads explicit `height` tags first, then `building:levels`; when neither is available it uses a clearly counted 8 m illustrative fallback. The viewer reports how many buildings used estimated heights.
+
+The OSM query currently retains closed building ways. Multipolygon building relations are counted in the manifest as omitted and are not yet reconstructed. The bounding rectangle is not a legal municipal boundary and may include nearby buildings outside the city; a later clipping step against an authoritative municipal boundary is needed for exact city coverage. Building height fallbacks are illustrative, not survey data.
+
+The module is registered as built-in module 004 in the atlas. It reads only `./data/bnei-brak/vectors/buildings-osm.geojson` at runtime. No map API or CDN is called by the viewer. After the download, place the generated `data/bnei-brak` folder at the repository's `data/bnei-brak` path and launch with `start-local.bat`.
