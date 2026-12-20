@@ -57,3 +57,17 @@ The app is fully self-contained and offline-capable after the repository has bee
 
 ## English
 The project is a static Hebrew RTL architectural atlas. It currently includes one built-in procedural Eiffel Tower model. Imported JSON modules are stored as data and are not allowed to execute scripts. Imported metadata is catalogued, but imported geometry rendering is not yet implemented. Three.js r160 and OrbitControls are bundled locally under vendor/ and loaded without a CDN. After downloading the repository, the Windows launcher serves the app from 127.0.0.1, so normal use does not require an internet connection.
+
+## נתוני בני ברק לא מקוונים | Bnei Brak offline data
+
+נוסף תהליך איסוף מקדים של נתוני GIS עבור מודול בני ברק:
+- `scripts/download_bnei_brak.py` — הורדה מקוונת חד־פעמית של חלקות, שכונות, כתובות ושכבת תכנון, וניסיון ייצוא רשמי של חבילות תצלום אוויר ואריחי מבנים.
+- `docs/BNEI_BRAK_OFFLINE_DATA.md` — הוראות הפעלה, מקורות, מבנה תיקיות, מגבלות וייחוס.
+
+להפעלה ב־Windows (נדרשת Python 3.10+ לשלב ההורדה בלבד):
+
+```powershell
+py scripts\download_bnei_brak.py
+```
+
+היישום התלת־ממדי עצמו נשאר מקומי ואינו דורש Python או חיבור אינטרנט. שים לב: קובצי TPKX/VTPK הם חבילות אריחים ולא מודלים תלת־ממדיים מוכנים; המרתם לגאומטריית Three.js ושילובם במציג הם שלב המשך. גם נתוני גובה אינם כלולים במפת המקור.
