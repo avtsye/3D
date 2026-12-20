@@ -31,6 +31,7 @@ jobs:
           test -s modules/eiffel.js
           test -s docs/MODULE_FORMAT.md
           test -s scripts/download_bnei_brak.py
+          test -s requirements-bnei-brak.txt
           test -s docs/BNEI_BRAK_OFFLINE_DATA.md
           test -s vendor/three.module.js
           test -s vendor/OrbitControls.js
