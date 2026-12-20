@@ -26,7 +26,12 @@ TILES = {
 STYLE_URL = "https://tiles.arcgis.com/tiles/b6zSqPB0TQc3mBgU/arcgis/rest/services/Buildings/VectorTileServer/resources/styles/root.json"
 UA = "ArchitecturalAtlas-BneiBrak-Offline/1.0"
 
+def normalize_url(url: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, urllib.parse.quote(parts.path, safe="/:@"), parts.query, parts.fragment))
+
 def api(url: str, params: dict[str, Any] | None = None, timeout: int = 90) -> dict[str, Any]:
+    url = normalize_url(url)
     values = {"f": "json", **(params or {})}
     body = urllib.parse.urlencode(values).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"User-Agent": UA}, method="POST")
@@ -49,7 +54,7 @@ def save_json(path: Path, value: Any) -> None:
 def download(url: str, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    req = urllib.request.Request(normalize_url(url), headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=240) as r, temp.open("wb") as f:
             while True:
@@ -119,13 +124,17 @@ def export_tiles(name: str, cfg: tuple[str,str,str], bbox: list[float], out: Pat
         if status in ("esriJobFailed","esriJobCancelled","failed","cancelled"):
             raise RuntimeError(str(state.get("messages") or state))
         if status in ("esriJobSucceeded","succeeded","success"):
-            urls = (state.get("output") or {}).get("outputUrl") or []
-            if not urls and state.get("results",{}).get("out_service_url"):
-                param = state["results"]["out_service_url"].get("paramUrl","results/out_service_url")
-                result = api(status_url + "/" + param)
-                value = result.get("value") or {}
-                if value.get("url"): urls = [value["url"]]
-            if not urls: raise RuntimeError("Export completed but no package URL was returned.")
+            urls = (state.get("output") or {}).get("outputUrl") or state.get("outputUrl") or []
+            if isinstance(urls, str): urls = [urls]
+            if not urls:
+                results = state.get("results") or {}
+                result_entry = results.get("out_service_url") or results.get("outServiceUrl")
+                if result_entry:
+                    param = result_entry.get("paramUrl", "results/out_service_url")
+                    result = api(status_url + "/" + param)
+                    value = result.get("value") or {}
+                    if value.get("url"): urls = [value["url"]]
+            if not urls: raise RuntimeError("Export completed but no package URL was returned. Job status: " + json.dumps(state, ensure_ascii=False)[:900])
             target = out / "tiles" / filename
             download(urls[0], target)
             return {"status":"downloaded","file":str(target.relative_to(ROOT)),"levels":params["levels"],"service":url,"bytes":target.stat().st_size}
