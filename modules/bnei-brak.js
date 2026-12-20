@@ -13,7 +13,7 @@ export function createBneiBrak(THREE, scene) {
     new THREE.MeshStandardMaterial({ color: 0x68746f, roughness: 1 }));
   emptyGround.rotation.x = -Math.PI / 2;
   ground.add(emptyGround);
-  const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xc7c4b8, roughness: 0.92, metalness: 0.02 });
+  const buildingMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0.02 });
 
   function polygonsOf(geometry) {
     if (!geometry) return [];
@@ -66,7 +66,7 @@ export function createBneiBrak(THREE, scene) {
     emptyGround.geometry.dispose();
     emptyGround.geometry=new THREE.PlaneGeometry(Math.max(width*1.08,100),Math.max(depth*1.08,100));
     emptyGround.position.set(0,-0.2,0);
-    const mergedPositions=[], mergedIndices=[];
+    const mergedPositions=[], mergedColors=[], mergedIndices=[];
     let vertexOffset=0,built=0,estimated=0,skipped=0;
     for (let index=0;index<features.length;index++) {
       const feature=features[index], props=feature.properties||{}, height=parseHeight(props);
@@ -79,7 +79,7 @@ export function createBneiBrak(THREE, scene) {
           const geometry=new THREE.ExtrudeGeometry(shape,{depth:height.value,bevelEnabled:false,curveSegments:1,steps:1});
           geometry.rotateX(-Math.PI/2);
           const position=geometry.getAttribute('position'), indexAttr=geometry.getIndex();
-          for(let i=0;i<position.count;i++) mergedPositions.push(position.getX(i),position.getY(i),position.getZ(i));
+          for(let i=0;i<position.count;i++) { mergedPositions.push(position.getX(i),position.getY(i),position.getZ(i)); const shade=height.estimated?[0.72,0.48,0.31]:[0.79,0.78,0.72]; mergedColors.push(shade[0],shade[1],shade[2]); }
           if(indexAttr) for(let i=0;i<indexAttr.count;i++) mergedIndices.push(indexAttr.getX(i)+vertexOffset);
           vertexOffset+=position.count; geometry.dispose(); added=true;
         } catch { skipped++; }
@@ -93,10 +93,11 @@ export function createBneiBrak(THREE, scene) {
     if(!mergedPositions.length) throw new Error('לא ניתן היה ליצור גאומטריה מקובצי המבנים.');
     const combined=new THREE.BufferGeometry();
     combined.setAttribute('position',new THREE.Float32BufferAttribute(mergedPositions,3));
+    combined.setAttribute('color',new THREE.Float32BufferAttribute(mergedColors,3));
     combined.setIndex(mergedIndices); combined.computeVertexNormals();
     const mesh=new THREE.Mesh(combined,buildingMaterial); mesh.castShadow=true; mesh.receiveShadow=true;
     buildings.add(mesh);
-    setStatus(built.toLocaleString('he-IL')+' מבנים · '+estimated.toLocaleString('he-IL')+' גבהים משוערים · נתונים מקומיים');
+    setStatus(built.toLocaleString('he-IL')+' מבנים · גובה ידוע: אפור בהיר · גובה משוער: חום · '+estimated.toLocaleString('he-IL')+' משוערים');
   }
   loadBuildings().catch(error=>{
     console.error('Bnei Brak local model:',error);
