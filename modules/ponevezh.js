@@ -1,3 +1,5 @@
+import { PONEVEZH_FOOTPRINT, PONEVEZH_FOOTPRINT_BOUNDS } from './ponevezh-footprint.js';
+
 export function createPonevezh(THREE, scene) {
   // Evidence-led visual reconstruction. Coordinates are proportional, not surveyed.
   // Verified program: central entrance/beit midrash block + north/south wings.
@@ -15,9 +17,10 @@ export function createPonevezh(THREE, scene) {
     green: new THREE.MeshStandardMaterial({ color: 0x53684a, roughness: 1 })
   };
   const root = new THREE.Group();
-  const groups = Object.fromEntries(['terrain','central','wings','portico','balcony','facade','roof','interior'].map(k => [k,new THREE.Group()]));
+  const groups = Object.fromEntries(['terrain','osmFootprint','central','wings','portico','balcony','facade','roof','interior'].map(k => [k,new THREE.Group()]));
   const labels = {
     terrain:'הגבעה, רחבת הכניסה והמדרגות',
+    osmFootprint:'קווי מתאר מדויקים לפי OpenStreetMap',
     central:'הגוש המרכזי – מבואה והיכל בית המדרש',
     wings:'אגפי הצפון והדרום – שלוש קומות',
     portico:'עמודי המבואה',
@@ -27,6 +30,39 @@ export function createPonevezh(THREE, scene) {
     interior:'חללי פנים – היכל, עזרת נשים ואגפים'
   };
   Object.values(groups).forEach(g => root.add(g));
+
+  // The OSM polygon is imported once by the maintainer-side generator and bundled
+  // locally. No network request is made by the viewer. The shape is fitted uniformly
+  // to the model's working scale while preserving the surveyed outline proportions.
+  if (PONEVEZH_FOOTPRINT.length >= 4) {
+    const spanX = PONEVEZH_FOOTPRINT_BOUNDS.maxEast - PONEVEZH_FOOTPRINT_BOUNDS.minEast;
+    const spanZ = PONEVEZH_FOOTPRINT_BOUNDS.maxNorth - PONEVEZH_FOOTPRINT_BOUNDS.minNorth;
+    const fit = Math.min(58 / Math.max(spanX, 0.001), 34 / Math.max(spanZ, 0.001));
+    const shape = new THREE.Shape();
+    PONEVEZH_FOOTPRINT.forEach(([east, north], index) => {
+      const x = east * fit;
+      const z = -north * fit;
+      if (index === 0) shape.moveTo(x, z);
+      else shape.lineTo(x, z);
+    });
+    const plate = new THREE.Mesh(
+      new THREE.ShapeGeometry(shape),
+      new THREE.MeshStandardMaterial({ color: 0x9b907e, roughness: 0.98, side: THREE.DoubleSide })
+    );
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.y = 0.16;
+    plate.receiveShadow = true;
+    groups.osmFootprint.add(plate);
+
+    const outlinePoints = PONEVEZH_FOOTPRINT.map(([east, north]) =>
+      new THREE.Vector3(east * fit, 0.24, -north * fit)
+    );
+    const outline = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(outlinePoints),
+      new THREE.LineBasicMaterial({ color: 0x5c4a31 })
+    );
+    groups.osmFootprint.add(outline);
+  }
   scene.add(root);
 
   function box(g,x,y,z,sx,sy,sz,m=mat.stone) {
