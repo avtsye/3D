@@ -9,9 +9,9 @@ A browser-based library of interactive architectural models, with a searchable c
 - Live page (raw.githack): https://raw.githack.com/avtsye/3D/main/index.html
 - Repository: https://github.com/avtsye/3D
 
-היישום סטטי ופועל ללא התקנה, ללא תהליך build וללא חיבור לאינטרנט. ספריית Three.js r160 ו־OrbitControls נשמרות בתוך המאגר בתיקיית vendor, וכל קובצי הריצה נטענים מקומית. לאחר הורדת המאגר פעם אחת, מפעילים ב־Windows את start-local.bat. הקובץ מפעיל שרת HTTP מקומי בלבד (127.0.0.1) ופותח את הדפדפן; אין תעבורת רשת החוצה ואין צורך באינטרנט. אין לפתוח את index.html ישירות באמצעות file://, משום שדפדפנים חוסמים לעיתים טעינת ES modules מקומיים בדרך זו. שמירת מודולים מיובאים ומועדפים מתבצעת מקומית ב־localStorage של הדפדפן.
+היישום סטטי ופועל ללא התקנה, ללא תהליך build וללא חיבור לאינטרנט. ספריית Three.js r160 ו־OrbitControls נשמרות בתוך המאגר בתיקיית vendor, וכל קובצי הריצה נטענים מקומית. לאחר הורדת המאגר פעם אחת, מפעילים ב־Windows את start-local.bat. הקובץ מפעיל שרת HTTP מקומי באמצעות Windows PowerShell המובנה (127.0.0.1) ופותח את הדפדפן; אין צורך ב־Python, בהתקנה או בתעבורת רשת החוצה. אין לפתוח את index.html ישירות באמצעות file://, משום שדפדפנים חוסמים לעיתים טעינת ES modules מקומיים בדרך זו. שמירת מודולים מיובאים ומועדפים מתבצעת מקומית ב־localStorage של הדפדפן.
 
-The app is fully self-contained and offline-capable after the repository has been downloaded. Three.js r160 and OrbitControls are vendored under vendor/ and loaded locally; no CDN, remote font, API, or runtime network request is required. On Windows, run start-local.bat. It starts a loopback-only HTTP server (127.0.0.1) and opens the browser; no external network access is used. Do not open index.html directly through file:// because browsers commonly block local ES module imports in that mode. Imported modules and favorites are stored in browser localStorage.
+The app is fully self-contained and offline-capable after the repository has been downloaded. Three.js r160 and OrbitControls are vendored under vendor/ and loaded locally; no CDN, remote font, API, or runtime network request is required. On Windows, run start-local.bat. It starts a loopback-only HTTP server using built-in Windows PowerShell (127.0.0.1) and opens the browser. No Python, extra installation, or external network access is required. Do not open index.html directly through file:// because browsers commonly block local ES module imports in that mode. Imported modules and favorites are stored in browser localStorage.
 
 ## יכולות | Features
 - קטלוג מודולים עם חיפוש לפי שם, מיקום ותיאור.
@@ -35,7 +35,7 @@ The app is fully self-contained and offline-capable after the repository has bee
 הייבוא מתייחס לקובץ כאל נתונים בלבד ואינו מריץ קוד מתוכו. בגרסה הנוכחית מודולים מיובאים נשמרים ומופיעים בקטלוג, אך יצירת תצוגת תלת־ממד עבור מודול מיובא עדיין אינה נתמכת. ראו docs/MODULE_FORMAT.md.
 
 ## מבנה קוד
-- start-local.bat — הפעלה מקומית בלחיצה כפולה ב־Windows.
+- start-local.bat ו־start-local.ps1 — שרת HTTP מקומי המבוסס על PowerShell המובנה ב־Windows.
 - index.html — מעטפת הממשק.
 - styles.css — עיצוב ורספונסיביות.
 - app.js — קטלוג, ניהול מודולים, ייבוא/ייצוא ומציג משותף.
