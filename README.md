@@ -9,9 +9,9 @@ A browser-based library of interactive architectural models, with a searchable c
 - Live page (raw.githack): https://raw.githack.com/avtsye/3D/main/index.html
 - Repository: https://github.com/avtsye/3D
 
-היישום סטטי ואינו דורש התקנה או תהליך build. בשלב זה Three.js ו־OrbitControls נטענים מ־jsDelivr, ולכן נדרש חיבור לאינטרנט להצגת מודלים. שמירת מודולים מיובאים ומועדפים מתבצעת מקומית ב־localStorage של הדפדפן.
+היישום סטטי ופועל ללא התקנה, ללא תהליך build וללא חיבור לאינטרנט. ספריית Three.js r160 ו־OrbitControls נשמרות בתוך המאגר בתיקיית vendor, וכל קובצי הריצה נטענים מקומית. לאחר הורדת המאגר פעם אחת, ניתן לפתוח את index.html גם כשהמחשב מנותק לחלוטין מהרשת. שמירת מודולים מיובאים ומועדפים מתבצעת מקומית ב־localStorage של הדפדפן.
 
-The app is static and requires no build step. Three.js and OrbitControls are currently loaded from jsDelivr, so an internet connection is required for 3D rendering. Imported modules and favorites are stored locally in browser localStorage.
+The app is fully self-contained and offline-capable after the repository has been downloaded. Three.js r160 and OrbitControls are vendored under vendor/ and loaded locally; no CDN, remote font, API, or runtime network request is required. Open index.html locally in a modern browser. Imported modules and favorites are stored in browser localStorage.
 
 ## יכולות | Features
 - קטלוג מודולים עם חיפוש לפי שם, מיקום ותיאור.
@@ -39,6 +39,8 @@ The app is static and requires no build step. Three.js and OrbitControls are cur
 - styles.css — עיצוב ורספונסיביות.
 - app.js — קטלוג, ניהול מודולים, ייבוא/ייצוא ומציג משותף.
 - modules/eiffel.js — גיאומטריית מודל מגדל אייפל.
+- vendor/three.module.js ו־vendor/OrbitControls.js — ספריית התלת־ממד ובקרי התצוגה המקומיים.
+- vendor/LICENSE — רישיון Three.js.
 - docs/MODULE_FORMAT.md — מפרט פורמט המודולים.
 
 ## דיוק המודל והגבלות
@@ -50,7 +52,7 @@ The app is static and requires no build step. Three.js and OrbitControls are cur
 3. יצירת מודול המגדל הנטוי של פיזה.
 4. יצירת מודול המבנה המרכזי של ישיבת פוניבז׳.
 5. הוספת מדידות, עץ רכיבים, מצבי פירוק וחתכים.
-6. אריזת Three.js באופן מקומי כדי לאפשר תצוגת מודלים ללא תלות ב־CDN.
+6. בדיקת פתיחה כשהמחשב מנותק מהרשת, כולל ייבוא/ייצוא ושמירת נתונים.
 
 ## English
 The project is a static Hebrew RTL architectural atlas. It currently includes one built-in procedural Eiffel Tower model. Imported JSON modules are stored as data and are not allowed to execute scripts. Imported metadata is catalogued, but imported geometry rendering is not yet implemented. The current 3D dependency is loaded from a CDN, so full offline operation is not yet available.
