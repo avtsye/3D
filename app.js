@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
 import { createEiffel } from './modules/eiffel.js';
 const BUILT_INS=[{id:'eiffel-tower',code:'001',name:'מגדל אייפל',location:'פריז, צרפת',category:'tower',symbol:'♜',description:'מגדל סריג מתכתי בפריז. המודל נבנה באופן פרוצדורלי ומאפשר לבחון את שכבות התמיכה, המפלסים והחלק העליון.',facts:[['330 מ׳','גובה כולל בקירוב'],['1889','שנת חנוכה'],['3','מפלסי תצפית'],['4','רגלי בסיס']],tags:['מגדל','מתכת','מודל פרוצדורלי'],version:1,builtIn:true,factory:createEiffel}];
 const STORE_KEY='architectural-atlas.modules.v1',FAV_KEY='architectural-atlas.favorites.v1', $=s=>document.querySelector(s);
