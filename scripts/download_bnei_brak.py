@@ -226,6 +226,22 @@ def main() -> int:
     manifest["cityBounds2039"]=bbox
     manifest["sources"]["parcels"]={"status":"downloaded","file":str(ppath.relative_to(ROOT)),"featureCount":len(parcels["features"]),"service":SOURCES["parcels"][0]}
     print("    EPSG:2039 bounds:",bbox)
+    # Request a WGS84 extent for OSM building footprints.
+    extent_wgs84 = api(SOURCES["parcels"][0].rstrip("/") + "/query", {
+        "where":SOURCES["parcels"][1],"returnExtentOnly":"true","returnGeometry":"false","outSR":4326
+    }).get("extent")
+    if extent_wgs84:
+        bbox_wgs84=[extent_wgs84["xmin"],extent_wgs84["ymin"],extent_wgs84["xmax"],extent_wgs84["ymax"]]
+        manifest["cityBoundsWgs84"]=bbox_wgs84
+        print("    WGS84 bounds:",bbox_wgs84)
+        try:
+            manifest["sources"]["buildings_osm"]=download_osm_buildings(bbox_wgs84,out)
+            print("    OSM building footprints:",manifest["sources"]["buildings_osm"]["featureCount"])
+        except Exception as e:
+            manifest["sources"]["buildings_osm"]={"status":"unavailable","reason":str(e)}
+            print("    WARNING: OSM building footprints",e)
+    else:
+        manifest["sources"]["buildings_osm"]={"status":"unavailable","reason":"Parcel service did not return WGS84 extent."}
     # Tile caches normally use Web Mercator. Ask the same parcel service to
     # project its selected extent rather than assuming EPSG:2039 is accepted.
     projected = api(SOURCES["parcels"][0].rstrip("/") + "/query", {
